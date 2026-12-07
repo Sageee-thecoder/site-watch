@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+
+const BASE = 'http://localhost:4100';
+const browser = await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const page = await context.newPage();
+page.on('console', (m) => console.log('console', m.type(), m.text()));
+page.on('pageerror', (e) => console.log('pageerror', e.message));
+await page.goto(`${BASE}/login`);
+await page.getByLabel('Email address').fill('demo@sitewatch.dev');
+await page.getByLabel('Password', { exact: true }).fill('DemoPassword123');
+await page.getByRole('button', { name: 'Sign in' }).click();
+await page.waitForURL(`${BASE}/`);
+const api = await page.request.get(`${BASE}/api/websites`);
+console.log('api status', api.status());
+console.log((await api.text()).slice(0, 1500));
+await page.goto(`${BASE}/websites`);
+await page.waitForTimeout(2000);
+console.log('---- page text ----');
+console.log((await page.locator('body').innerText()).slice(0, 2000));
+await browser.close();

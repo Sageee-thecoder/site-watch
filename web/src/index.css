@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-ink-50 font-sans text-ink-900 dark:bg-ink-950 dark:text-ink-100;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.ink.300') transparent;
+  }
+  .dark * {
+    scrollbar-color: theme('colors.ink.700') transparent;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    @apply opacity-50 dark:invert;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-ink-200/80 bg-white shadow-soft dark:border-ink-800 dark:bg-ink-900/60;
+  }
+  .surface {
+    @apply rounded-xl border border-ink-200/80 bg-white dark:border-ink-800 dark:bg-ink-900/60;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-700 dark:text-ink-300;
+  }
+  .table-heading {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-400 dark:text-ink-500;
+  }
+  .link {
+    @apply font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400;
+  }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-ink-950;
+  }
+}

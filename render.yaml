@@ -1,0 +1,120 @@
+# Render Blueprint for SiteWatch
+# Dashboard -> New -> Blueprint -> select the repository containing this file.
+#
+# API and worker are separate services (separate filesystems); generated PDF
+# reports are stored in PostgreSQL, so no shared disk is required.
+# The API also serves the built React app on the same origin.
+#
+# Plans below are the smallest that keep monitoring running continuously.
+# Adjust them (or use `free` for evaluation) in the Render dashboard.
+
+databases:
+  - name: sitewatch-db
+    databaseName: sitewatch
+    user: sitewatch
+    plan: basic-256mb
+    region: oregon
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: sitewatch-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sitewatch-db
+          property: connectionString
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ENABLE_EMBEDDED_WORKER
+        value: "false"
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: DATA_DIR
+        value: /tmp/sitewatch
+      - key: ALLOW_PRIVATE_TARGETS
+        value: "false"
+      - key: SESSION_DAYS
+        value: "30"
+      - key: LOG_LEVEL
+        value: info
+      # APP_URL/API_URL default to Render's public URL (RENDER_EXTERNAL_URL).
+      # Set them explicitly if you attach a custom domain.
+      - key: MAIL_FROM
+        value: SiteWatch <alerts@sitewatch.dev>
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_STARTER
+        sync: false
+      - key: STRIPE_PRICE_PROFESSIONAL
+        sync: false
+      - key: STRIPE_PRICE_AGENCY
+        sync: false
+
+  - type: worker
+    name: sitewatch-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: node dist/worker.js
+    plan: starter
+    region: oregon
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sitewatch-db
+          property: connectionString
+      - key: DATA_DIR
+        value: /tmp/sitewatch
+      - key: ALLOW_PRIVATE_TARGETS
+        value: "false"
+      - key: WORKER_CONCURRENCY
+        value: "5"
+      - key: CHECK_TIMEOUT_MS
+        value: "10000"
+      - key: LOG_LEVEL
+        value: info
+      - key: MAIL_FROM
+        value: SiteWatch <alerts@sitewatch.dev>
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_STARTER
+        sync: false
+      - key: STRIPE_PRICE_PROFESSIONAL
+        sync: false
+      - key: STRIPE_PRICE_AGENCY
+        sync: false

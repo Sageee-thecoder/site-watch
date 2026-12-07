@@ -1,0 +1,35 @@
+{
+  "name": "sitewatch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SiteWatch - website monitoring and client reporting for web professionals",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "worker": "npm run worker -w server",
+    "worker:prod": "npm run worker:prod -w server",
+    "build": "npm run build -w server && npm run build -w web",
+    "test": "npm test -w server",
+    "migrate": "npm run migrate -w server",
+    "seed": "npm run seed -w server",
+    "demo:seed": "npm run demo:seed -w server",
+    "start": "npm run start -w server",
+    "ui:check": "node scripts/ui-demo-check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "dependencies": {
+    "git": "^0.1.5"
+  }
+}
